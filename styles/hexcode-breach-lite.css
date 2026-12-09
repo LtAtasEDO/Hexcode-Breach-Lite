@@ -969,3 +969,84 @@
 .hbl-push-footer {
   grid-template-columns: repeat(2, auto);
 }
+
+
+/* v1.2.2 — Foundry v13 DialogV2 host & checkbox rendering */
+.hbl.hbl-dialog-host {
+  max-height: min(860px, calc(100vh - 24px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: radial-gradient(circle at top, #282400 0%, #0d0d08 46%, #020202 100%) !important;
+  color: #fff36a !important;
+  border: 1px solid #ffe94a !important;
+  font-family: "Rajdhani", "Orbitron", "Arial Narrow", sans-serif;
+}
+
+.hbl.hbl-dialog-host .window-header {
+  flex: 0 0 auto !important;
+  background: #090905 !important;
+  color: #fff36a !important;
+  border-bottom: 1px solid rgba(255, 233, 74, 0.55) !important;
+}
+
+.hbl.hbl-dialog-host .window-content {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding: 12px !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  color: #fff36a !important;
+}
+
+.hbl.hbl-dialog-host .dialog-form {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.hbl.hbl-dialog-host .dialog-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding-bottom: 8px !important;
+}
+
+.hbl.hbl-dialog-host .dialog-buttons,
+.hbl.hbl-dialog-host .form-footer {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  padding-top: 8px !important;
+  border-top: 1px solid rgba(255, 233, 74, 0.35) !important;
+}
+
+.hbl input[type="checkbox"] {
+  width: 18px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  flex: 0 0 18px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  accent-color: #00d9ff;
+}
+
+.hbl input[type="checkbox"]::before,
+.hbl input[type="checkbox"]::after {
+  display: none !important;
+  content: none !important;
+}
