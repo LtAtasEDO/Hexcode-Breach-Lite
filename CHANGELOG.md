@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.2 — 2026-12-09
+
+- Added Foundry VTT v13 (verified 13.351) and Cyberpunk RED Core 0.93.0 compatibility while preserving Foundry v12 support.
+- Updated `getSceneControlButtons` to support Foundry v13's object-based scene controls (`tokens` / `onChange`) alongside v12's array format.
+- Migrated the RollTable test dialog and GM confirmation prompts (`Save Scope Move`, `Delete Breach`, `Reset Reward Claims`) to `DialogV2` (with v12 fallback), fixed v13 checkbox rendering, and preserved `HBLPlayerApp` / `closeHBLPlayerApp` outcome contracts for CitiNET Terminal.
+- Updated `documentFromDrop` to prefer `foundry.applications.ux.TextEditor.implementation.getDragEventData`, and updated `drawData` to clone/reset RollTables before rolling and read v13 `TableResult.description` fields.
+- Hardened CPR 0.93.0 Item reward delivery in `awardItem` by stripping stale `cprInstallTree` flags and passing `{ createInstalled: false, CPRsplitStack: true }`.
+- Updated `module.json` compatibility to Foundry `12`–`13` (`13.351`), CPR `0.93.0`, and Monk's Active Tile Triggers `13.06` (removing the `12.02` maximum cap).
+
 ## 1.2.1 — stable — 2026-09-10
 
 Dependency-free GM push workflow; no breach-engine changes. Promoted after live GM/player validation.
