@@ -1,4 +1,5 @@
 const HBL_ID = "hexcode-breach-lite";
+const HBL_VERSION = "1.2.2";
 const HBL_FLAG_PUZZLES = "puzzles";
 const HBL_FLAG_BINDING = "binding";
 const HBL_SETTING_WORLD_PUZZLES = "worldPuzzles";
@@ -36,6 +37,68 @@ function hblGetForm(html) {
   const form = root?.querySelector?.("form") ?? null;
   return form?.tagName === "FORM" ? form : null;
 }
+
+function hblOpenDialog({ title, content, buttons = {}, width = 520, resizable = true } = {}) {
+  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  if (DialogV2) {
+    const v2Buttons = Object.entries(buttons).map(([action, spec]) => ({
+      action,
+      label: spec.label ?? action,
+      icon: spec.icon,
+      default: Boolean(spec.default),
+      callback: typeof spec.callback === "function"
+        ? async (_event, _button, dialog) => spec.callback([dialog.element])
+        : undefined
+    }));
+    if (!v2Buttons.length) v2Buttons.push({ action: "close", label: "Close" });
+    const dlg = new DialogV2({
+      window: { title: title ?? "Hexcode Breach Lite", resizable },
+      content: content ?? "",
+      buttons: v2Buttons,
+      position: { width: Math.min(Number(width) || 520, Math.max(420, window.innerWidth - 28)), height: "auto" },
+      classes: ["hbl", "hbl-dialog-host"]
+    });
+    dlg.addEventListener("render", () => {
+      requestAnimationFrame(() => {
+        const el = dlg.element;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top < 12) el.style.top = "12px";
+      });
+    });
+    dlg.render({ force: true });
+    return dlg;
+  }
+
+  const dlg = new Dialog({
+    title,
+    content,
+    buttons
+  }, { width, resizable, classes: ["hbl", "hbl-dialog-host"] });
+  dlg.render(true);
+  return dlg;
+}
+
+async function hblConfirm({ title, content } = {}) {
+  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  if (DialogV2?.confirm) {
+    return Boolean(await DialogV2.confirm({
+      window: { title },
+      content,
+      yes: { default: false },
+      rejectClose: false,
+      classes: ["hbl", "hbl-dialog-host"]
+    }));
+  }
+  return Boolean(await Dialog.confirm({
+    title,
+    content,
+    yes: () => true,
+    no: () => false,
+    defaultYes: false
+  }, { classes: ["hbl", "hbl-dialog-host"] }));
+}
+
 
 const HBL = {
   DEFAULT_HEX: ["1C", "55", "BD", "E9", "7A", "FF"],
@@ -1485,9 +1548,14 @@ return hbl.openPushDialog();`;
       if (!game.user.isGM && !actor.isOwner) return { ok: false, text: "Item reward found, but this user cannot update the actor inventory." };
       const doc = await fromUuid(rewardUuid);
       if (!doc || doc.documentName !== "Item") throw new Error("UUID did not resolve to an Item.");
-      const itemData = doc.toObject();
+      const itemData = hblClone(doc.toObject());
       delete itemData._id;
-      await actor.createEmbeddedDocuments("Item", [itemData]);
+      delete itemData.flags?.["cyberpunk-red-core"]?.cprInstallTree;
+      delete itemData.flags?.cprInstallTree;
+      await actor.createEmbeddedDocuments("Item", [itemData], {
+        createInstalled: false,
+        CPRsplitStack: true
+      });
       return { ok: true, text: `Item acquired: ${doc.name}` };
     } catch (err) {
       console.warn(`${HBL_ID} | Item reward failed`, err);
@@ -1549,15 +1617,20 @@ return hbl.openPushDialog();`;
   async drawData(reference) {
     if (!reference) return null;
     try {
-      const table = await this.resolveRollTable(reference);
-      if (!table) return { ok: false, tableName: reference, results: [`RollTable not found: ${reference}`] };
+      const sourceTable = await this.resolveRollTable(reference);
+      if (!sourceTable) return { ok: false, tableName: reference, results: [`RollTable not found: ${reference}`] };
+      let table = sourceTable;
+      try {
+        table = await sourceTable.clone({}, { save: false });
+        for (const res of table.results ?? []) res.updateSource({ drawn: false });
+      } catch (_cloneErr) { /* fall back to sourceTable */ }
       const draw = await table.roll({ recursive: true });
       const results = draw?.results ?? draw?.RollTableDraw?.results ?? [];
       const texts = results.map(result => {
         try {
-          return result.getChatText?.() || result.text || result.name || "Unknown table result";
+          return result.getChatText?.() || result.description || result.text || result.name || "Unknown table result";
         } catch (_err) {
-          return result.text || result.name || "Unknown table result";
+          return result.description || result.text || result.name || "Unknown table result";
         }
       });
       return { ok: true, tableName: table.name, results: texts.length ? texts : ["No result was drawn."] };
@@ -1618,7 +1691,8 @@ return hbl.openPushDialog();`;
     const nativeEvent = event?.originalEvent ?? event;
     let data = null;
     try {
-      data = TextEditor.getDragEventData(nativeEvent);
+      const TextEditorImpl = foundry?.applications?.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
+      data = TextEditorImpl?.getDragEventData?.(nativeEvent) ?? null;
     } catch (err) {
       console.warn(`${HBL_ID} | Could not parse drag data`, err);
       return null;
@@ -2195,11 +2269,12 @@ class HBLGMConfigApp extends Application {
       if (!sequence?.rollTableRef) return ui.notifications.warn("Select or drop a RollTable first.");
       const data = await HBL.drawData(sequence.rollTableRef);
       const results = data?.results?.map(result => `<li>${result}</li>`).join("") || "<li>No result.</li>";
-      return new Dialog({
+      return hblOpenDialog({
         title: `RollTable Test — ${data?.tableName || sequence.rollTableRef}`,
         content: `<div class="hbl-chat-card"><h3>Non-destructive Test Roll</h3><ul>${results}</ul></div>`,
-        buttons: { close: { label: "Close" } }
-      }).render(true);
+        buttons: { close: { label: "Close" } },
+        width: 500
+      });
     });
   }
 
@@ -2226,7 +2301,7 @@ class HBLGMConfigApp extends Application {
     const targetScope = HBL.normalizeStorageScope(this.puzzle?.storageScope ?? this.puzzleScope ?? "scene");
     if (this.puzzleId && this.loadedScope && this.loadedScope !== targetScope) {
       const movingToWorld = targetScope === "world";
-      const ok = await Dialog.confirm({
+      const ok = await hblConfirm({
         title: movingToWorld ? "Move Breach to Portable World Library?" : "Move Breach to Current Scene?",
         content: movingToWorld
           ? `<p>Move <b>${hblEsc(this.puzzle.name)}</b> from this Scene into the <b>Portable World Library</b>? Existing Scene bindings will be upgraded to portable bindings and one-time reward claims will follow the puzzle.</p>`
@@ -2253,7 +2328,7 @@ class HBLGMConfigApp extends Application {
     const targetText = scope === "world"
       ? "the Portable World Library and remove its portable Tile bindings from every Scene"
       : `the Scene Library on <b>${hblEsc(HBL.getScene()?.name || "this scene")}</b>`;
-    const ok = await Dialog.confirm({
+    const ok = await hblConfirm({
       title: scope === "world" ? "Delete Portable Breach?" : "Delete Scene Breach?",
       content: `<p>Delete <b>${hblEsc(this.puzzle.name)}</b> from ${targetText}?</p>`
     });
@@ -2270,7 +2345,7 @@ class HBLGMConfigApp extends Application {
   async resetRewardClaims() {
     if (!this.puzzleId) return ui.notifications.warn("Save the breach before resetting reward claims.");
     const scope = HBL.normalizeStorageScope(this.loadedScope ?? this.puzzleScope ?? this.puzzle?.storageScope);
-    const ok = await Dialog.confirm({
+    const ok = await hblConfirm({
       title: "Reset One-Time Payload Claims?",
       content: `<p>Re-arm all one-time rewards for <b>${hblEsc(this.puzzle?.name || "this breach")}</b>? Players will be able to extract those payloads again.</p>`
     });
@@ -2802,20 +2877,38 @@ Hooks.once("ready", () => {
     }
   });
 
-  console.log(`${HBL_ID} | Ready. API: HexcodeBreachLite.openGM(), HexcodeBreachLite.openPuzzle(id), HexcodeBreachLite.openPushDialog(), game.hexcodebreach(context)`);
+  console.log(`${HBL_ID} | Ready v${HBL_VERSION}. API: HexcodeBreachLite.openGM(), HexcodeBreachLite.openPuzzle(id), HexcodeBreachLite.openPushDialog(), game.hexcodebreach(context)`);
 });
 
 Hooks.on("getSceneControlButtons", controls => {
   if (!game.user.isGM) return;
-  const tokenControls = controls.find(control => control.name === "token");
+  if (Array.isArray(controls)) {
+    const tokenControls = controls.find(control => control.name === "token");
+    if (!tokenControls) return;
+    tokenControls.tools ||= [];
+    if (tokenControls.tools.some(tool => tool.name === "hbl-open-gm")) return;
+    tokenControls.tools.push({
+      name: "hbl-open-gm",
+      title: "Hexcode Breach Lite",
+      icon: "fas fa-code",
+      button: true,
+      visible: true,
+      onClick: () => HBL.api.openGM()
+    });
+    return;
+  }
+  const tokenControls = controls.tokens ?? controls.token;
   if (!tokenControls) return;
-  tokenControls.tools.push({
+  tokenControls.tools ||= {};
+  if (tokenControls.tools["hbl-open-gm"]) return;
+  tokenControls.tools["hbl-open-gm"] = {
     name: "hbl-open-gm",
     title: "Hexcode Breach Lite",
     icon: "fas fa-code",
     button: true,
-    onClick: () => HBL.api.openGM()
-  });
+    visible: true,
+    onChange: () => HBL.api.openGM()
+  };
 });
 
 
