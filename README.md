@@ -4,13 +4,15 @@ A lightweight Cyberpunk-style breach-protocol minigame for **Foundry VTT v12** a
 
 Hexcode Breach Lite for use with Cyberpunk RED lets a GM build reusable breach puzzles, bind them to Tiles, restrict live access to Netrunners, and attach Eurobuck, Item, or RollTable rewards to individual sequences.
 
-> **v1.2.1 stable:** adds a Foundry-native **GM Push to Player** workflow and universal Push Macro so Hexcode Breach can be delivered directly to an online Netrunner without Monk's Active Tile Triggers. All v1.2.0 breach, buffer, matrix, reward, Portable, and close-hook behavior is otherwise unchanged.
+> **v1.2.2 stable:** adds Foundry VTT v13 (verified 13.351) and Cyberpunk RED Core 0.93.0 compatibility while preserving Foundry v12 support. All v1.2.1 GM Push to Player, breach, buffer, matrix, reward, Portable, and close-hook behavior is otherwise unchanged.
 
-## Requirements
+## Compatibility
 
-- Foundry Virtual Tabletop **v12.343**
-- Cyberpunk RED Core **v0.92.1+** (verified through **v0.92.4**)
-- **Recommended:** Monk's Active Tile Triggers `12.01–12.02` (verified `12.02`) for click-to-open Tile automation
+Foundry VTT **12-13** (verified **13.351**); Cyberpunk RED **0.92.1-0.93.0** (verified **0.93.0**).
+
+| Recommended module | Minimum | Verified | Maximum |
+| --- | --- | --- | --- |
+| Monk's Active Tile Triggers | 12.01 | 13.06 | 13.06 |
 
 Monk's is **not required**. v1.2.1 adds a native GM Push to Player workflow and generated Push Macro using Hexcode Breach Lite's own Foundry package socket. No compendium packs or audio assets are required.
 
@@ -82,7 +84,7 @@ GM status does not bypass a live Tile activation. Use **Save + GM Preview** from
 
 ## Native GM Push to Player
 
-v1.2.1 provides a lightweight Foundry-native alternative to automated Tile activation:
+v1.2.1+ provides a lightweight Foundry-native alternative to automated Tile activation:
 
 - **Save + Push to Player** in GM Config saves the loaded puzzle, then opens a target selector.
 - Only **online non-GM users** are listed.
@@ -221,6 +223,15 @@ Companion modules should ignore `gmPreview: true` for live unlocks.
 
 Older bindings without an explicit scope are treated as **Scene-local**, so v1.0.5 worlds do not require a data migration.
 
+## Credits
+
+Created by **Lt Atlas** for Cyberpunk RED on Foundry VTT, with development assistance from AI. Legacy Proof of concept Macro found at Cyberpunk Red Foundry VTT shared content discord. 
+
+The original breach-protocol concept was inspired by community proof-of-concept work and the Cyberpunk Breach Protocol project:
+https://github.com/Alexkill536ITA/cyberpunk-breach-protocol/releases/tag/Release-V1.1.0
+
+This project is unofficial fan tooling and is not affiliated with R. Talsorian Games, Foundry Gaming LLC, or CD PROJEKT RED.
+
 ##  Legal / Homebrew Content Policy
 
 This is unofficial homebrew content for use with Cyberpunk RED.
@@ -230,12 +241,3 @@ This project is provided free of charge under the R. Talsorian Games Homebrew Co
 Hexcode Breach Lite for use with Cyberpunk RED is unofficial content provided under the Homebrew Content Policy of R. Talsorian Games and is not approved or endorsed by RTG. This content references materials that are the property of R. Talsorian Games and its licensees.
 
 Cyberpunk RED and related properties are the property of R. Talsorian Games and their respective licensees.
-
-## Credits
-
-Created by **Lt Atlas** for Cyberpunk RED on Foundry VTT, with development assistance from AI. Legacy Proof of concept Macro found at Cyberpunk Red Foundry VTT shared content discord. 
-
-The original breach-protocol concept was inspired by community proof-of-concept work and the Cyberpunk Breach Protocol project:
-https://github.com/Alexkill536ITA/cyberpunk-breach-protocol/releases/tag/Release-V1.1.0
-
-This project is unofficial fan tooling and is not affiliated with R. Talsorian Games, Foundry Gaming LLC, or CD PROJEKT RED.
