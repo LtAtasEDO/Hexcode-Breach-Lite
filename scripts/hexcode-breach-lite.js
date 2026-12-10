@@ -1,5 +1,5 @@
 const HBL_ID = "hexcode-breach-lite";
-const HBL_VERSION = "1.2.2";
+const HBL_VERSION = "1.2.3";
 const HBL_FLAG_PUZZLES = "puzzles";
 const HBL_FLAG_BINDING = "binding";
 const HBL_SETTING_WORLD_PUZZLES = "worldPuzzles";
@@ -39,7 +39,7 @@ function hblGetForm(html) {
 }
 
 function hblOpenDialog({ title, content, buttons = {}, width = 520, resizable = true } = {}) {
-  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  const DialogV2 = Number(game.release?.generation ?? 12) >= 13 ? foundry?.applications?.api?.DialogV2 : null;
   if (DialogV2) {
     const v2Buttons = Object.entries(buttons).map(([action, spec]) => ({
       action,
@@ -47,7 +47,7 @@ function hblOpenDialog({ title, content, buttons = {}, width = 520, resizable = 
       icon: spec.icon,
       default: Boolean(spec.default),
       callback: typeof spec.callback === "function"
-        ? async (_event, _button, dialog) => spec.callback([dialog.element])
+        ? async (_event, _button, dialog) => spec.callback([dialog?.element ?? dialog])
         : undefined
     }));
     if (!v2Buttons.length) v2Buttons.push({ action: "close", label: "Close" });
@@ -80,7 +80,7 @@ function hblOpenDialog({ title, content, buttons = {}, width = 520, resizable = 
 }
 
 async function hblConfirm({ title, content } = {}) {
-  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  const DialogV2 = Number(game.release?.generation ?? 12) >= 13 ? foundry?.applications?.api?.DialogV2 : null;
   if (DialogV2?.confirm) {
     return Boolean(await DialogV2.confirm({
       window: { title },
