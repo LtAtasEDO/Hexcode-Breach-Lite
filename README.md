@@ -4,7 +4,7 @@ A lightweight Cyberpunk-style breach-protocol minigame for **Foundry VTT v12** a
 
 Hexcode Breach Lite for use with Cyberpunk RED lets a GM build reusable breach puzzles, bind them to Tiles, restrict live access to Netrunners, and attach Eurobuck, Item, or RollTable rewards to individual sequences.
 
-> **v1.2.3** adds a version gated `DialogV2` for Foundry v12 and v13 while preserving v1.2.2 Foundry VTT v13 (verified 13.351) and Cyberpunk RED Core 0.93.0 compatibility while preserving Foundry v12 support. All v1.2.1 GM Push to Player, breach, buffer, matrix, reward, Portable, and close-hook behavior is otherwise unchanged.
+> **v1.2.3** adds a version gated `DialogV2` for Foundry v12 and v13 and fixes v13 RollTable reward `drawData` by providing an _id for every object in the update data array and removed a `TableResults#getChatText` deprecation warning in v13. Preserved v1.2.2 Foundry VTT v13 (verified 13.351) and Cyberpunk RED Core 0.93.0 compatibility while preserving Foundry v12 support. All v1.2.1 GM Push to Player, breach, buffer, matrix, reward, Portable, and close-hook behavior is otherwise unchanged.
 
 ## Compatibility
 
