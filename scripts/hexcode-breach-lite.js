@@ -1621,16 +1621,36 @@ return hbl.openPushDialog();`;
       if (!sourceTable) return { ok: false, tableName: reference, results: [`RollTable not found: ${reference}`] };
       let table = sourceTable;
       try {
-        table = await sourceTable.clone({}, { save: false });
+        const resultList = Array.from(sourceTable.results ?? []);
+        const totalWeight = resultList.reduce((sum, r) => sum + Math.max(1, Number(r.weight) || 1), 0);
+        const safeFormula = String(sourceTable.formula || "").trim() || `1d${Math.max(1, totalWeight)}`;
+        table = await sourceTable.clone({ replacement: true, formula: safeFormula }, { save: false });
         for (const res of table.results ?? []) res.updateSource({ drawn: false });
       } catch (_cloneErr) { /* fall back to sourceTable */ }
-      const draw = await table.roll({ recursive: true });
+      let draw;
+      try {
+        draw = await table.roll({ recursive: true });
+      } catch (_rollErr) {
+        if (table !== sourceTable) draw = await sourceTable.roll({ recursive: true });
+        else throw _rollErr;
+      }
       const results = draw?.results ?? draw?.RollTableDraw?.results ?? [];
+      const isV13Plus = Number(game.release?.generation ?? 12) >= 13;
+      const stripHtml = value => {
+        const raw = String(value || "").trim();
+        if (!raw) return "";
+        if (!/[<>]/.test(raw)) return raw;
+        const tpl = document.createElement("template");
+        tpl.innerHTML = raw;
+        return String(tpl.content.textContent || "").trim();
+      };
       const texts = results.map(result => {
         try {
-          return result.getChatText?.() || result.description || result.text || result.name || "Unknown table result";
+          const v13Text = stripHtml(result.description) || String(result.name || "").trim() || stripHtml(result.text);
+          if (isV13Plus) return v13Text || "Unknown table result";
+          return result.getChatText?.() || v13Text || "Unknown table result";
         } catch (_err) {
-          return result.description || result.text || result.name || "Unknown table result";
+          return stripHtml(result.description) || String(result.name || "").trim() || stripHtml(result.text) || "Unknown table result";
         }
       });
       return { ok: true, tableName: table.name, results: texts.length ? texts : ["No result was drawn."] };
