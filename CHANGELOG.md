@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.3 — 2026-12-09
+- Gated `DialogV2` usage to Foundry VTT v13+ (`game.release.generation >= 13`) so Foundry v12 uses native V1 `Dialog` without hitting v12's early `DialogV2` callback/layout regressions.
+
 ## 1.2.2 — 2026-12-09
 
 - Added Foundry VTT v13 (verified 13.351) and Cyberpunk RED Core 0.93.0 compatibility while preserving Foundry v12 support.
