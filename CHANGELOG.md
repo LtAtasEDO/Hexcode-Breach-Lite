@@ -2,6 +2,8 @@
 
 ## 1.2.3 — 2026-12-09
 - Gated `DialogV2` usage to Foundry VTT v13+ (`game.release.generation >= 13`) so Foundry v12 uses native V1 `Dialog` without hitting v12's early `DialogV2` callback/layout regressions.
+- **Foundry v13 RollTable reward fix (`drawData`):** Prevents `You must provide an _id for every object in the update data Array` errors when drawing from cloned RollTables on v13 by forcing `replacement: true` and a valid fallback `formula` on the in-memory clone, with a safe fallback to `sourceTable.roll({ recursive: true })`.
+- **Removed v13 `TableResult#getChatText` deprecation warning:** Reads `result.description` / `result.name` / `result.text` cleanly on Foundry v13+ while keeping the `getChatText()` fallback on Foundry v12.
 
 ## 1.2.2 — 2026-12-09
 
